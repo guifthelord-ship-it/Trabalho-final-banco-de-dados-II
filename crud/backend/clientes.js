@@ -9,11 +9,19 @@ import * as consultas from "./consultas.js";
 
 const router = express.Router();
 
-// Armazenamento temporário para testes
 let clientes = [];
 let proximoId = 1;
 
-// Validação dos dados
+function cpfValido(cpf) {
+  if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
+  for (const k of [9, 10]) {
+    let soma = 0;
+    for (let i = 0; i < k; i++) soma += Number(cpf[i]) * (k + 1 - i);
+    if (((soma * 10) % 11) % 10 !== Number(cpf[k])) return false;
+  }
+  return true;
+}
+
 function validarCliente(dados) {
 
   const cliente = {
@@ -32,18 +40,9 @@ function validarCliente(dados) {
     endereco: String(dados.endereco || "")
       .trim() || null,
 
-    cidade: String(dados.cidade || "").trim(),
-
-    uf: String(dados.uf || "")
-      .trim()
-      .toUpperCase(),
-
-    cep: String(dados.cep || "")
-      .replace(/\D/g, "") || null,
-
     data_nascimento: String(
       dados.data_nascimento || ""
-    )
+    ).slice(0, 10)
   };
 
   if (
@@ -51,8 +50,6 @@ function validarCliente(dados) {
     !cliente.cpf ||
     !cliente.telefone ||
     !cliente.email ||
-    !cliente.cidade ||
-    !cliente.uf ||
     !cliente.data_nascimento
   ) {
     throw new Error(
@@ -64,35 +61,23 @@ function validarCliente(dados) {
     throw new Error("Nome muito longo.");
   }
 
-  if (!/^\d{11}$/.test(cliente.cpf)) {
-    throw new Error("CPF deve possuir 11 números.");
+  if (!cpfValido(cliente.cpf)) {
+    throw new Error("CPF inválido.");
   }
 
-  if (!/^\d{10,11}$/.test(cliente.telefone)) {
-    throw new Error("Telefone inválido.");
+  if (!/^\d{10,15}$/.test(cliente.telefone)) {
+    throw new Error("Telefone inválido (DDD + número).");
   }
 
   if (
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cliente.email) ||
-    cliente.email.length > 100
+    cliente.email.length > 150
   ) {
     throw new Error("E-mail inválido.");
   }
 
   if ((cliente.endereco || "").length > 150) {
     throw new Error("Endereço muito longo.");
-  }
-
-  if (cliente.cidade.length > 60) {
-    throw new Error("Cidade muito longa.");
-  }
-
-  if (!/^[A-Z]{2}$/.test(cliente.uf)) {
-    throw new Error("UF inválida.");
-  }
-
-  if (cliente.cep && !/^\d{8}$/.test(cliente.cep)) {
-    throw new Error("CEP deve possuir 8 números.");
   }
 
   const nascimento = new Date(
@@ -113,7 +98,6 @@ function validarCliente(dados) {
   return cliente;
 }
 
-// Tratamento de erros
 function tratarErro(erro, res) {
 
   if ([2601, 2627].includes(erro.number)) {
@@ -124,7 +108,9 @@ function tratarErro(erro, res) {
 
   if (erro.number === 547) {
     return res.status(409).json({
-      erro: "Operação impedida por uma restrição do banco ou registro vinculado."
+      erro: /REFERENCE|FOREIGN KEY/i.test(erro.message)
+        ? "Este cliente possui celular, contrato ou reclamação vinculados e não pode ser excluído."
+        : "Os dados não passaram nas regras do banco (CHECK)."
     });
   }
 
@@ -134,14 +120,13 @@ function tratarErro(erro, res) {
     });
   }
 
-  console.error(erro.code || erro.number || erro.message);
+  console.error("ERRO SQL:", erro.number, erro.code, erro.message);
 
   return res.status(503).json({
     erro: "Não foi possível executar a operação no banco."
   });
 }
 
-// READ - Listar clientes
 router.get("/", async (req, res) => {
 
   try {
@@ -166,7 +151,6 @@ router.get("/", async (req, res) => {
   }
 });
 
-// Validar identificador
 router.param("id", (req, res, next, valor) => {
 
   const id = Number(valor);
@@ -185,7 +169,6 @@ router.param("id", (req, res, next, valor) => {
   next();
 });
 
-// READ - Visualizar cliente
 router.get("/:id", async (req, res) => {
 
   try {
@@ -223,7 +206,6 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// CREATE - Cadastrar cliente
 router.post("/", async (req, res) => {
 
   let dados;
@@ -283,7 +265,6 @@ router.post("/", async (req, res) => {
   }
 });
 
-// UPDATE - Editar cliente
 router.put("/:id", async (req, res) => {
 
   const id = Number(req.params.id);
@@ -354,7 +335,6 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-// DELETE - Excluir cliente
 router.delete("/:id", async (req, res) => {
 
   const id = Number(req.params.id);
