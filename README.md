@@ -119,7 +119,3 @@ Entre eles estão:
 ## Referências
 
 Adicionar aqui as referências utilizadas no desenvolvimento do projeto.
-
----
-
-**SeguraCel © 2026 - Banco de Dados II**
