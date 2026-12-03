@@ -1,168 +1,86 @@
-# SeguraCel — CRUD de Clientes
+# CRUD - SeguraCel
 
-## Sobre o projeto
+CRUD desenvolvido para o projeto final da disciplina de Banco de Dados II.
 
-Sistema de gerenciamento de seguros para celulares,
-desenvolvido para a disciplina de Banco de Dados II
-do curso de Engenharia de Software.
-
-Este módulo é responsável pelo gerenciamento
-de clientes pessoa física.
+O CRUD utiliza **React, Vite, Node.js e Express** e foi desenvolvido para realizar o gerenciamento de clientes do sistema SeguraCel.
 
 ## Funcionalidades
 
-- Cadastro de clientes.
-- Listagem de clientes.
-- Visualização dos dados.
-- Edição de clientes.
-- Exclusão com confirmação.
-- Pesquisa por nome, CPF e e-mail.
-- Validação dos campos obrigatórios.
-- Verificação de CPF e e-mail duplicados.
-- Formatação de CPF, telefone e CEP.
-- Mensagens de sucesso e erro.
-- Interface responsiva.
+O sistema permite:
 
-## Tecnologias utilizadas
+- Adicionar clientes
+- Consultar clientes
+- Editar clientes
+- Excluir clientes
+- Pesquisar clientes pelo nome
+
+## Tecnologias
 
 - React
 - Vite
-- JavaScript
-- HTML5
-- CSS3
 - Node.js
 - Express
-- CORS
-- Dotenv
-- SQL Server
-- MSSQL
-- Concurrently
-- Git e GitHub
+- JavaScript
+- CSS
 
-## Banco de dados
+## Estrutura
 
-O CRUD utiliza duas tabelas:
+```text
+crud/
+├── backend/
+├── src/
+├── index.html
+├── package.json
+├── package-lock.json
+└── README.md
+```
 
-cliente:
-- id_cliente
-- tipo_pessoa
-- nome
-- telefone
-- email
-- endereco
-- cidade
-- uf
-- cep
-- data_cadastro
+## Dados do cliente
 
-cliente_pf:
-- id_cliente
-- cpf
-- data_nascimento
+O CRUD trabalha com a tabela `cliente`, utilizando os seguintes campos:
 
-As tabelas possuem relacionamento 1:1.
-
-O módulo trabalha exclusivamente com pessoas físicas.
-
-## Operações CRUD
-
-CREATE - POST - INSERT
-READ - GET - SELECT
-UPDATE - PUT - UPDATE
-DELETE - DELETE - DELETE
-
-As operações de cadastro, edição e exclusão
-utilizam transações no modo SQL Server.
-
-## Rotas da API
-
-GET /api/status
-GET /api/clientes
-GET /api/clientes/:id
-POST /api/clientes
-PUT /api/clientes/:id
-DELETE /api/clientes/:id
+- `id_cliente`
+- `nome`
+- `cpf`
+- `telefone`
+- `email`
+- `endereco`
+- `data_nascimento`
 
 ## Como executar
 
-Abra a pasta principal do projeto no VS Code.
+Na pasta `crud`, instale as dependências:
 
-Utilize Node.js 20 ou superior.
-
-Execute:
-
+```bash
 npm install
+```
 
-Depois:
+Depois, execute o projeto:
 
+```bash
 npm start
+```
 
-## Endereços
+O projeto inicia o backend e o frontend.
 
-Front-end:
+Frontend:
+
+```text
 http://localhost:5173
+```
 
 Backend:
+
+```text
 http://127.0.0.1:3001
+```
 
-API:
-http://127.0.0.1:3001/api/clientes
+## Banco de dados
 
-Status:
-http://127.0.0.1:3001/api/status
+O CRUD possui integração preparada para SQL Server. Para desenvolvimento e testes locais, o projeto também possui um modo de memória, permitindo executar o CRUD sem conexão com o banco.
 
-## Modo de teste
+A configuração do banco é feita pelo arquivo `.env`.
 
-DB_MODE=memory
+## Objetivo
 
-Os dados são armazenados temporariamente
-na memória do backend.
-
-Os registros são perdidos ao reiniciar o servidor.
-
-Não é necessário instalar o SQL Server
-para executar o modo de teste.
-
-## Modo SQL Server
-
-DB_MODE=sqlserver
-
-Preencher as credenciais no arquivo .env.
-
-O banco de dados do grupo deve estar criado
-e acessível ao backend.
-
-O arquivo .env não deve ser publicado no GitHub.
-
-## Segurança e integridade
-
-- Consultas SQL parametrizadas.
-- Transações nas operações de escrita.
-- Validação dos dados recebidos.
-- Verificação de duplicidade.
-- Confirmação antes da exclusão.
-- Separação das credenciais do banco.
-- Separação entre frontend e backend.
-
-A validação do CPF verifica o formato,
-não os dígitos verificadores.
-
-A API é destinada ao ambiente acadêmico local
-e não possui autenticação.
-
-## Status do projeto
-
-- Telas do CRUD implementadas.
-- Rotas da API implementadas.
-- Consultas SQL preparadas.
-- Conexão com SQL Server implementada no código.
-- Configuração do banco real pendente.
-- Testes finais de integração pendentes.
-
-## Finalidade acadêmica
-
-Banco de Dados II
-Engenharia de Software
-UNISATC
-
-SeguraCel - 2026.
+O CRUD faz parte do sistema **SeguraCel — Sistema de Seguro para Celulares** e foi desenvolvido para atender ao requisito de operações de **Create, Read, Update e Delete** sobre a tabela de clientes.
