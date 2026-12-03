@@ -111,11 +111,10 @@ Entre eles estão:
 
 ## Integrantes
 
-- Katrini
-- Filipi
-- Susane
-- Aldo
+- Filipi dos Santos Florentino
+- Katrini Dos Santos
+- Susane Rodrigues Pacheco
+- Aldo Vanio da Silva Júnior
+- Guilherme
 
-## Referências
 
-Adicionar aqui as referências utilizadas no desenvolvimento do projeto.
