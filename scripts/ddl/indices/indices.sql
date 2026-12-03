@@ -1,80 +1,113 @@
-
 -- FK + trigger
-drop index if exists idx_analise_id_sinistro on analise_sinistro
-go
-create nonclustered index idx_analise_id_sinistro
-    on analise_sinistro (id_sinistro)
-    include (resultado, valor_aprovado)
-go
+DROP INDEX IF EXISTS idx_analise_id_sinistro ON analise_sinistro
+GO
 
+CREATE NONCLUSTERED INDEX idx_analise_id_sinistro
+    ON analise_sinistro (id_sinistro)
+    INCLUDE (resultado, valor_aprovado)
+GO
 
--- Q3
-drop index if exists idx_analise_resultado on analise_sinistro
-go
-create nonclustered index idx_analise_resultado
-    on analise_sinistro (resultado)
-    include (id_sinistro, valor_aprovado)
-go
+-- Q5
+DROP INDEX IF EXISTS idx_analise_resultado ON analise_sinistro
+GO
 
--- FK
-drop index if exists idx_celular_id_cliente on celular
-go
-create nonclustered index idx_celular_id_cliente
-    on celular (id_cliente)
-go
-
--- Ordenação e busca do CRUD por nome
-drop index if exists idx_cliente_nome on cliente
-go
-create nonclustered index idx_cliente_nome
-    on cliente (nome)
-go
+CREATE NONCLUSTERED INDEX idx_analise_resultado
+    ON analise_sinistro (resultado)
+    INCLUDE (id_sinistro, valor_aprovado)
+GO
 
 -- FK + Q1
-drop index if exists idx_contrato_id_celular on contrato
-go
-create nonclustered index idx_contrato_id_celular
-    on contrato (id_celular)
-    include (status)
-go
+DROP INDEX IF EXISTS idx_celular_id_cliente ON celular
+GO
 
--- FK + Q2 (inadimplentes)
-drop index if exists idx_contrato_id_cliente on contrato
-go
-create nonclustered index idx_contrato_id_cliente
-    on contrato (id_cliente)
-go
+CREATE NONCLUSTERED INDEX idx_celular_id_cliente
+    ON celular (id_cliente)
+GO
 
--- FK + Q3
-drop index if exists idx_contrato_id_plano on contrato
-go
-create nonclustered index idx_contrato_id_plano
-    on contrato (id_plano)
-go
+-- OrdenaÃ§Ã£o e busca do CRUD por nome
+DROP INDEX IF EXISTS idx_cliente_nome ON cliente
+GO
 
--- Q4 (índice filtrado; INCLUDE evita Key Lookup)
-drop index if exists idx_contrato_vencimento_ativo on contrato
-go
-create nonclustered index idx_contrato_vencimento_ativo
-    on contrato (data_fim)
-    include (id_cliente, id_celular, id_plano, numero_apolice, status)
-    where status = 'ATIVO'
-go
+CREATE NONCLUSTERED INDEX idx_cliente_nome
+    ON cliente (nome)
+GO
 
--- Q3 (índice filtrado: só mensalidades pagas)
-drop index if exists idx_pagamento_pago on pagamento
-go
-create nonclustered index idx_pagamento_pago
-    on pagamento (id_contrato)
-    include (valor, status)
-    where status = 'PAGO'
-go
+-- FK + Q1 + Q6
+DROP INDEX IF EXISTS idx_contrato_id_celular ON contrato
+GO
 
--- Q2 (índice filtrado: só mensalidades em aberto)
-drop index if exists idx_pagamento_pendente on pagamento
-go
-create nonclustered index idx_pagamento_pendente
-    on pagamento (data_vencimento)
-    include (id_contrato, valor, status)
-    where status = 'PENDENTE'
-go
+CREATE NONCLUSTERED INDEX idx_contrato_id_celular
+    ON contrato (id_celular)
+    INCLUDE (status)
+GO
+
+-- FK + Q1 + Q4
+DROP INDEX IF EXISTS idx_contrato_id_cliente ON contrato
+GO
+
+CREATE NONCLUSTERED INDEX idx_contrato_id_cliente
+    ON contrato (id_cliente)
+GO
+
+-- FK + Q1
+DROP INDEX IF EXISTS idx_contrato_id_plano ON contrato
+GO
+
+CREATE NONCLUSTERED INDEX idx_contrato_id_plano
+    ON contrato (id_plano)
+GO
+
+-- Q2
+DROP INDEX IF EXISTS idx_contrato_vencimento_ativo ON contrato
+GO
+
+CREATE NONCLUSTERED INDEX idx_contrato_vencimento_ativo
+    ON contrato (data_fim)
+    INCLUDE (
+        id_cliente,
+        id_celular,
+        id_plano,
+        numero_apolice,
+        status
+    )
+    WHERE status = 'ATIVO'
+GO
+
+-- Q3
+DROP INDEX IF EXISTS idx_sinistro_valor_prejuizo ON sinistro
+GO
+
+CREATE NONCLUSTERED INDEX idx_sinistro_valor_prejuizo
+    ON sinistro (valor_prejuizo)
+    INCLUDE (
+        id_contrato,
+        id_tipo_sinistro,
+        numero_protocolo,
+        status
+    )
+GO
+
+-- Q6
+DROP INDEX IF EXISTS idx_pagamento_pago ON pagamento
+GO
+
+CREATE NONCLUSTERED INDEX idx_pagamento_pago
+    ON pagamento (id_contrato)
+    INCLUDE (valor, status)
+    WHERE status = 'PAGO'
+GO
+
+-- Q6
+DROP INDEX IF EXISTS idx_pagamento_pendente ON pagamento
+GO
+
+CREATE NONCLUSTERED INDEX idx_pagamento_pendente
+    ON pagamento (id_contrato)
+    INCLUDE (
+        data_vencimento,
+        valor,
+        forma_pagamento,
+        status
+    )
+    WHERE status = 'PENDENTE'
+GO
