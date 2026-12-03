@@ -11,11 +11,11 @@ select s.numero_protocolo,
  order by s.id_sinistro;
 go
 
--- procedure contrata um novo seguro para o celular 50 (o contrato anterior dele foi CANCELADO)
+-- procedure contrata um novo seguro para o celular 45 (o contrato anterior dele foi CANCELADO; o celular 50 já é usado na Pergunta 6 do select.sql)
 declare @novo_contrato int;
 
 exec pr_contratar_seguro
-     @id_celular      = 50,
+     @id_celular      = 45,
      @id_plano        = 2,
      @forma_pagamento = 'PIX',
      @qt_meses        = 12,

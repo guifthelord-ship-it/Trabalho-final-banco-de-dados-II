@@ -1,9 +1,9 @@
 CREATE TABLE [seguradora] (
-  [id_seguradora] int IDENTITY(1,1),
-  [nome] varchar(100),
-  [cnpj] varchar(14),
-  [telefone] varchar(15),
-  [email] varchar(150),
+  [id_seguradora] int IDENTITY(1,1) NOT NULL,
+  [nome] varchar(100) NOT NULL,
+  [cnpj] varchar(14) NOT NULL,
+  [telefone] varchar(15) NOT NULL,
+  [email] varchar(150) NOT NULL,
   CONSTRAINT [ck_seguradora_cnpj] CHECK (len(cnpj) = 14 and cnpj not like '%[^0-9]%'),
   CONSTRAINT [ck_seguradora_telefone] CHECK (len(telefone) >= 10 and telefone not like '%[^0-9]%'),
   CONSTRAINT [ck_seguradora_email] CHECK (email like '%_@_%._%'),
@@ -12,12 +12,12 @@ CREATE TABLE [seguradora] (
 GO
 
 CREATE TABLE [plano_seguro] (
-  [id_plano] int IDENTITY(1,1),
-  [id_seguradora] int,
-  [nome_plano] varchar(80),
+  [id_plano] int IDENTITY(1,1) NOT NULL,
+  [id_seguradora] int NOT NULL,
+  [nome_plano] varchar(80) NOT NULL,
   [descricao] varchar(200),
-  [valor_mensal] decimal(10,2),
-  [percentual_cobertura] decimal(5,2),
+  [valor_mensal] decimal(10,2) NOT NULL,
+  [percentual_cobertura] decimal(5,2) NOT NULL,
   CONSTRAINT [ck_plano_seguro_valor_mensal] CHECK (valor_mensal > 0),
   CONSTRAINT [ck_plano_seguro_percentual] CHECK (percentual_cobertura between 1 and 100),
   PRIMARY KEY ([id_plano])
@@ -25,21 +25,21 @@ CREATE TABLE [plano_seguro] (
 GO
 
 CREATE TABLE [cobertura] (
-  [id_cobertura] int IDENTITY(1,1),
-  [nome] varchar(80),
+  [id_cobertura] int IDENTITY(1,1) NOT NULL,
+  [nome] varchar(80) NOT NULL,
   [descricao] varchar(200),
-  [limite_indenizacao] decimal(10,2),
+  [limite_indenizacao] decimal(10,2) NOT NULL,
   CONSTRAINT [ck_cobertura_limite] CHECK (limite_indenizacao > 0),
   PRIMARY KEY ([id_cobertura])
 )
 GO
 
 CREATE TABLE [plano_cobertura] (
-  [id_plano_cobertura] int IDENTITY(1,1),
-  [id_plano] int,
-  [id_cobertura] int,
-  [valor_franquia] decimal(10,2) DEFAULT (0),
-  [limite_indenizacao] decimal(10,2),
+  [id_plano_cobertura] int IDENTITY(1,1) NOT NULL,
+  [id_plano] int NOT NULL,
+  [id_cobertura] int NOT NULL,
+  [valor_franquia] decimal(10,2) NOT NULL DEFAULT (0),
+  [limite_indenizacao] decimal(10,2) NOT NULL,
   CONSTRAINT [ck_plano_cobertura_franquia] CHECK (valor_franquia >= 0),
   CONSTRAINT [ck_plano_cobertura_limite] CHECK (limite_indenizacao > 0 and valor_franquia < limite_indenizacao),
   PRIMARY KEY ([id_plano_cobertura])
@@ -47,13 +47,13 @@ CREATE TABLE [plano_cobertura] (
 GO
 
 CREATE TABLE [cliente] (
-  [id_cliente] int IDENTITY(1,1),
-  [nome] varchar(100),
-  [cpf] varchar(11),
-  [telefone] varchar(15),
-  [email] varchar(150),
+  [id_cliente] int IDENTITY(1,1) NOT NULL,
+  [nome] varchar(100) NOT NULL,
+  [cpf] varchar(11) NOT NULL,
+  [telefone] varchar(15) NOT NULL,
+  [email] varchar(150) NOT NULL,
   [endereco] varchar(150),
-  [data_nascimento] date,
+  [data_nascimento] date NOT NULL,
   CONSTRAINT [ck_cliente_cpf] CHECK (len(cpf) = 11 and cpf not like '%[^0-9]%'),
   CONSTRAINT [ck_cliente_telefone] CHECK (len(telefone) >= 10 and telefone not like '%[^0-9]%'),
   CONSTRAINT [ck_cliente_email] CHECK (email like '%_@_%._%'),
@@ -63,13 +63,13 @@ CREATE TABLE [cliente] (
 GO
 
 CREATE TABLE [celular] (
-  [id_celular] int IDENTITY(1,1),
-  [id_cliente] int,
-  [marca] varchar(50),
-  [modelo] varchar(80),
-  [imei] varchar(15),
-  [valor_aparelho] decimal(10,2),
-  [data_compra] date,
+  [id_celular] int IDENTITY(1,1) NOT NULL,
+  [id_cliente] int NOT NULL,
+  [marca] varchar(50) NOT NULL,
+  [modelo] varchar(80) NOT NULL,
+  [imei] varchar(15) NOT NULL,
+  [valor_aparelho] decimal(10,2) NOT NULL,
+  [data_compra] date NOT NULL,
   CONSTRAINT [ck_celular_imei] CHECK (len(imei) = 15 and imei not like '%[^0-9]%'),
   CONSTRAINT [ck_celular_valor] CHECK (valor_aparelho > 0),
   CONSTRAINT [ck_celular_data_compra] CHECK (data_compra >= '2000-01-01'),
@@ -78,14 +78,14 @@ CREATE TABLE [celular] (
 GO
 
 CREATE TABLE [contrato] (
-  [id_contrato] int IDENTITY(1,1),
-  [id_cliente] int,
-  [id_celular] int,
-  [id_plano] int,
-  [numero_apolice] varchar(30),
-  [data_inicio] date,
-  [data_fim] date,
-  [status] varchar(20) DEFAULT 'ATIVO',
+  [id_contrato] int IDENTITY(1,1) NOT NULL,
+  [id_cliente] int NOT NULL,
+  [id_celular] int NOT NULL,
+  [id_plano] int NOT NULL,
+  [numero_apolice] varchar(30) NOT NULL,
+  [data_inicio] date NOT NULL,
+  [data_fim] date NOT NULL,
+  [status] varchar(20) NOT NULL DEFAULT 'ATIVO',
   CONSTRAINT [ck_contrato_vigencia] CHECK (data_fim > data_inicio),
   CONSTRAINT [ck_contrato_status] CHECK (status in ('ATIVO','SUSPENSO','CANCELADO','ENCERRADO')),
   PRIMARY KEY ([id_contrato])
@@ -93,13 +93,13 @@ CREATE TABLE [contrato] (
 GO
 
 CREATE TABLE [pagamento] (
-  [id_pagamento] int IDENTITY(1,1),
-  [id_contrato] int,
-  [data_vencimento] date,
+  [id_pagamento] int IDENTITY(1,1) NOT NULL,
+  [id_contrato] int NOT NULL,
+  [data_vencimento] date NOT NULL,
   [data_pagamento] date,
-  [valor] decimal(10,2),
-  [forma_pagamento] varchar(30),
-  [status] varchar(20) DEFAULT 'PENDENTE',
+  [valor] decimal(10,2) NOT NULL,
+  [forma_pagamento] varchar(30) NOT NULL,
+  [status] varchar(20) NOT NULL DEFAULT 'PENDENTE',
   CONSTRAINT [ck_pagamento_valor] CHECK (valor > 0),
   CONSTRAINT [ck_pagamento_forma] CHECK (forma_pagamento in ('BOLETO','CARTAO','PIX','DEBITO')),
   CONSTRAINT [ck_pagamento_status] CHECK (status in ('PENDENTE','PAGO','CANCELADO')),
@@ -109,23 +109,23 @@ CREATE TABLE [pagamento] (
 GO
 
 CREATE TABLE [tipo_sinistro] (
-  [id_tipo_sinistro] int IDENTITY(1,1),
-  [nome] varchar(50),
+  [id_tipo_sinistro] int IDENTITY(1,1) NOT NULL,
+  [nome] varchar(50) NOT NULL,
   [descricao] varchar(200),
   PRIMARY KEY ([id_tipo_sinistro])
 )
 GO
 
 CREATE TABLE [sinistro] (
-  [id_sinistro] int IDENTITY(1,1),
-  [id_contrato] int,
-  [id_tipo_sinistro] int,
-  [numero_protocolo] varchar(30),
-  [data_ocorrencia] date,
-  [data_abertura] datetime DEFAULT (getdate()),
+  [id_sinistro] int IDENTITY(1,1) NOT NULL,
+  [id_contrato] int NOT NULL,
+  [id_tipo_sinistro] int NOT NULL,
+  [numero_protocolo] varchar(30) NOT NULL,
+  [data_ocorrencia] date NOT NULL,
+  [data_abertura] datetime NOT NULL DEFAULT (getdate()),
   [descricao] varchar(300),
-  [valor_prejuizo] decimal(10,2),
-  [status] varchar(30) DEFAULT 'ABERTO',
+  [valor_prejuizo] decimal(10,2) NOT NULL,
+  [status] varchar(30) NOT NULL DEFAULT 'ABERTO',
   CONSTRAINT [ck_sinistro_datas] CHECK (data_ocorrencia <= cast(data_abertura as date)),
   CONSTRAINT [ck_sinistro_prejuizo] CHECK (valor_prejuizo > 0),
   CONSTRAINT [ck_sinistro_status] CHECK (status in ('ABERTO','EM_ANALISE','APROVADO','NEGADO','INDENIZADO')),
@@ -134,11 +134,11 @@ CREATE TABLE [sinistro] (
 GO
 
 CREATE TABLE [analise_sinistro] (
-  [id_analise] int IDENTITY(1,1),
-  [id_sinistro] int,
-  [data_analise] date DEFAULT (getdate()),
-  [parecer] varchar(300),
-  [resultado] varchar(30),
+  [id_analise] int IDENTITY(1,1) NOT NULL,
+  [id_sinistro] int NOT NULL,
+  [data_analise] date NOT NULL DEFAULT (getdate()),
+  [parecer] varchar(300) NOT NULL,
+  [resultado] varchar(30) NOT NULL,
   [valor_aprovado] decimal(10,2),
   CONSTRAINT [ck_analise_resultado] CHECK (resultado in ('APROVADO','NEGADO','PENDENTE')),
   CONSTRAINT [ck_analise_valor] CHECK (valor_aprovado is null or (resultado = 'APROVADO' and valor_aprovado >= 0)),
@@ -147,10 +147,10 @@ CREATE TABLE [analise_sinistro] (
 GO
 
 CREATE TABLE [reparo] (
-  [id_reparo] int IDENTITY(1,1),
-  [id_sinistro] int,
-  [nome_assistencia] varchar(100),
-  [data_entrada] date,
+  [id_reparo] int IDENTITY(1,1) NOT NULL,
+  [id_sinistro] int NOT NULL,
+  [nome_assistencia] varchar(100) NOT NULL,
+  [data_entrada] date NOT NULL,
   [data_saida] date,
   [descricao_servico] varchar(300),
   [valor_reparo] decimal(10,2),
@@ -161,10 +161,10 @@ CREATE TABLE [reparo] (
 GO
 
 CREATE TABLE [reclamacao] (
-  [id_reclamacao] int IDENTITY(1,1),
-  [id_cliente] int,
-  [id_contrato] int,
-  [data_reclamacao] date DEFAULT (getdate()),
+  [id_reclamacao] int IDENTITY(1,1) NOT NULL,
+  [id_cliente] int NOT NULL,
+  [id_contrato] int NOT NULL,
+  [data_reclamacao] date NOT NULL DEFAULT (getdate()),
   [data_analise] date,
   [descricao] varchar(300),
   [parecer] varchar(300),
